@@ -6,6 +6,7 @@ import database
 from help_window import HELP_TOPICS
 from login_window import validate_credentials
 from reports import (
+    REPORTS,
     report_aircrafts,
     report_airlines,
     report_airports,
@@ -59,6 +60,10 @@ class DatabaseTests(unittest.TestCase):
         self.assertTrue(report_employees())
         self.assertTrue(report_tickets())
         self.assertTrue(report_flight_statuses())
+        for headers, loader in REPORTS.values():
+            self.assertNotIn("ID", headers)
+            rows = loader()
+            self.assertTrue(all(len(row) == len(headers) for row in rows))
 
     def test_create_passenger_employee_and_ticket(self) -> None:
         passenger_id = database.add_passenger(

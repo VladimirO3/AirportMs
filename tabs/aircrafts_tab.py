@@ -52,8 +52,8 @@ class AircraftsTab(ttk.Frame, SortableTreeMixin):
 
         self.tree = self._create_tree(
             self,
-            ("id", "model", "registration_number", "seats"),
-            ("ID", "Модель", "Регистрационный номер", "Мест"),
+            ("model", "registration_number", "seats"),
+            ("Модель", "Регистрационный номер", "Мест"),
         )
         self.tree.bind("<<TreeviewSelect>>", self._load_selected)
         self.refresh()
@@ -69,7 +69,7 @@ class AircraftsTab(ttk.Frame, SortableTreeMixin):
         self.tree.delete(*self.tree.get_children())
         for row in rows:
             self.tree.insert("", tk.END, iid=str(row["id"]), values=(
-                row["id"], row["model"], row["registration_number"], row["seats"]
+                row["model"], row["registration_number"], row["seats"]
             ))
 
     def _values(self) -> tuple[str, str, int] | None:
@@ -154,9 +154,9 @@ class AircraftsTab(ttk.Frame, SortableTreeMixin):
         if not selection:
             return
         values = self.tree.item(selection[0], "values")
-        self.model.set(values[1])
-        self.registration.set(values[2])
-        self.seats.set(values[3])
+        self.model.set(values[0])
+        self.registration.set(values[1])
+        self.seats.set(values[2])
 
     def _clear(self) -> None:
         self.model.set("")

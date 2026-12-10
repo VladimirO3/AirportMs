@@ -1,21 +1,28 @@
-"""SQLite repository for the airport dispatch application.
+"""SQLite репозиторий для приложения диспетчеризации аэропорта.
 
-The UI talks to this module through named operations rather than embedding SQL.
-All SQLite errors are translated to :class:`DatabaseError` at this boundary.
+Интерфейс обращается к этому модулю через именованные операции, а не встраивая SQL.
+Все ошибки SQLite переводятся на:class:`DatabaseError`в данной границе.
 """
 
 from contextlib import contextmanager
 from pathlib import Path
 from collections.abc import Iterator
+import os
 import sqlite3
+import sys
 
 
-DATABASE_PATH = Path(__file__).with_name("airport.db")
+if getattr(sys, "frozen", False):
+    data_directory = Path(os.environ["LOCALAPPDATA"]) / "AirportMs"
+    data_directory.mkdir(parents=True, exist_ok=True)
+    DATABASE_PATH = data_directory / "airport.db"
+else:
+    DATABASE_PATH = Path(__file__).with_name("airport.db")
 SCHEMA_VERSION = 2
 
 
 class DatabaseError(RuntimeError):
-    """A user-facing repository error caused by SQLite."""
+    """Ошибка репозитория, обращающаяся к пользователю и вызванная SQLite."""
 
     def __init__(self, message: str, original: sqlite3.Error | None = None) -> None:
         super().__init__(message)
@@ -64,7 +71,7 @@ def _execute(
 
 
 def initialize_database() -> None:
-    """Create or upgrade the schema and add missing seed/reference data."""
+    """Создать или обновить схему и добавить отсутствующие справочные данные."""
     try:
         with _connection("Не удалось инициализировать базу данных") as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
@@ -680,12 +687,12 @@ def report_schedule() -> list[sqlite3.Row]:
 
 
 def report_airlines() -> list[sqlite3.Row]:
-    return _fetch_all("SELECT id, name, iata_code FROM airlines ORDER BY name", operation="Не удалось сформировать отчет по авиакомпаниям")
+    return _fetch_all("SELECT name, iata_code FROM airlines ORDER BY name", operation="Не удалось сформировать отчет по авиакомпаниям")
 
 
 def report_airports() -> list[sqlite3.Row]:
     return _fetch_all(
-        "SELECT a.id, a.name, c.name, a.iata_code FROM airports a JOIN cities c ON c.id = a.city_id ORDER BY c.name, a.name",
+        "SELECT a.name, c.name, a.iata_code FROM airports a JOIN cities c ON c.id = a.city_id ORDER BY c.name, a.name",
         operation="Не удалось сформировать отчет по аэропортам",
     )
 
@@ -700,7 +707,7 @@ def report_flight_statuses() -> list[sqlite3.Row]:
 def report_aircrafts() -> list[sqlite3.Row]:
     return _fetch_all(
         """
-        SELECT ac.id, am.name, ac.registration_number, ac.seats
+        SELECT am.name, ac.registration_number, ac.seats
         FROM aircrafts ac
         JOIN aircraft_models am ON am.id = ac.model_id
         ORDER BY ac.registration_number
@@ -711,7 +718,7 @@ def report_aircrafts() -> list[sqlite3.Row]:
 
 def report_passengers() -> list[sqlite3.Row]:
     return _fetch_all(
-        "SELECT id, full_name, passport_number, phone, email "
+        "SELECT full_name, passport_number, phone, email "
         "FROM passengers ORDER BY full_name",
         operation="Не удалось сформировать отчет по пассажирам",
     )
@@ -719,7 +726,7 @@ def report_passengers() -> list[sqlite3.Row]:
 
 def report_employees() -> list[sqlite3.Row]:
     return _fetch_all(
-        "SELECT id, full_name, position, phone "
+        "SELECT full_name, position, phone "
         "FROM employees ORDER BY full_name",
         operation="Не удалось сформировать отчет по сотрудникам",
     )
@@ -728,7 +735,7 @@ def report_employees() -> list[sqlite3.Row]:
 def report_tickets() -> list[sqlite3.Row]:
     return _fetch_all(
         """
-        SELECT t.id, t.ticket_number, p.full_name,
+        SELECT t.ticket_number, p.full_name,
                f.flight_number, t.seat_number,
                t.booking_status, t.price
         FROM tickets t

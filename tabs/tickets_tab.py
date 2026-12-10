@@ -69,8 +69,8 @@ class TicketsTab(ttk.Frame, SortableTreeMixin):
 
         self.tree = self._create_tree(
             self,
-            ("id", "ticket_number", "passenger", "flight", "seat", "status", "price"),
-            ("ID", "Номер", "Пассажир", "Рейс", "Место", "Статус", "Цена"),
+            ("ticket_number", "passenger", "flight", "seat", "status", "price"),
+            ("Номер", "Пассажир", "Рейс", "Место", "Статус", "Цена"),
         )
         self.tree.bind("<<TreeviewSelect>>", self._load_selected)
         self._passenger_ids: dict[str, int] = {}
@@ -88,7 +88,7 @@ class TicketsTab(ttk.Frame, SortableTreeMixin):
             self.tree.insert(
                 "", tk.END, iid=str(row["id"]),
                 values=(
-                    row["id"], row["ticket_number"], row["passenger"], row["flight"],
+                    row["ticket_number"], row["passenger"], row["flight"],
                     row["seat_number"], row["booking_status"], f"{row['price']:.2f}",
                 ),
             )

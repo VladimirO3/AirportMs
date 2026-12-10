@@ -40,8 +40,8 @@ class EmployeesTab(ttk.Frame, SortableTreeMixin):
             side=tk.LEFT, padx=(6, 0)
         )
         self.tree = self._create_tree(
-            self, ("id", "full_name", "position", "phone"),
-            ("ID", "ФИО", "Должность", "Телефон"),
+            self, ("full_name", "position", "phone"),
+            ("ФИО", "Должность", "Телефон"),
         )
         self.tree.bind("<<TreeviewSelect>>", self._load_selected)
 
@@ -55,7 +55,7 @@ class EmployeesTab(ttk.Frame, SortableTreeMixin):
         for row in rows:
             self.tree.insert(
                 "", tk.END, iid=str(row["id"]),
-                values=(row["id"], row["full_name"], row["position"], row["phone"] or ""),
+                values=(row["full_name"], row["position"], row["phone"] or ""),
             )
 
     def _values(self) -> tuple[str, str, str] | None:
@@ -118,9 +118,9 @@ class EmployeesTab(ttk.Frame, SortableTreeMixin):
         selection = self.tree.selection()
         if selection:
             values = self.tree.item(selection[0], "values")
-            self.full_name.set(values[1])
-            self.position.set(values[2])
-            self.phone.set(values[3])
+            self.full_name.set(values[0])
+            self.position.set(values[1])
+            self.phone.set(values[2])
 
     def _clear(self) -> None:
         for variable in (self.full_name, self.position, self.phone):

@@ -150,6 +150,7 @@ class FlightsTab(ttk.Frame, SortableTreeMixin):
                 "Куда", "Вылет", "Прилёт", "Статус",
             ),
         )
+        self.tree.column("flight_number", width=70)
         self.tree.bind("<<TreeviewSelect>>", self._load_selected)
         self._editing_id: int | None = None
         self._airline_ids: dict[str, int] = {}

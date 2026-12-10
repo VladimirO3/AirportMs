@@ -1,12 +1,20 @@
-"""Centralized application configuration."""
+"""Централизованная конфигурация приложения."""
 
 from pathlib import Path
+import sys
+
+
+def application_resource_path(relative_path: str) -> Path:
+    """Возвращает путь к ресурсу в источнике и PyInstaller-сборках."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / relative_path
+    return Path(__file__).with_name(relative_path)
 
 
 APP_TITLE = "Диспетчерская служба аэропорта"
 APP_COPYRIGHT = "© 2026 AirportMs"
 LOGIN_TITLE = "Вход в диспетчерскую службу"
-APP_ICON_PATH = Path(__file__).with_name("app.ico")
+APP_ICON_PATH = application_resource_path("app.ico")
 
 DEFAULT_LOGIN = "admin"
 DEFAULT_PASSWORD = "admin"

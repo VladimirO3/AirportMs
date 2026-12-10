@@ -51,8 +51,8 @@ class PassengersTab(ttk.Frame, SortableTreeMixin):
 
         self.tree = self._create_tree(
             self,
-            ("id", "full_name", "passport", "phone", "email"),
-            ("ID", "ФИО", "Паспорт", "Телефон", "E-mail"),
+            ("full_name", "passport", "phone", "email"),
+            ("ФИО", "Паспорт", "Телефон", "E-mail"),
         )
         self.tree.bind("<<TreeviewSelect>>", self._load_selected)
 
@@ -66,7 +66,7 @@ class PassengersTab(ttk.Frame, SortableTreeMixin):
         for row in rows:
             self.tree.insert(
                 "", tk.END, iid=str(row["id"]),
-                values=(row["id"], row["full_name"], row["passport_number"],
+                values=(row["full_name"], row["passport_number"],
                         row["phone"] or "", row["email"] or ""),
             )
 
@@ -149,10 +149,10 @@ class PassengersTab(ttk.Frame, SortableTreeMixin):
         if not selection:
             return
         values = self.tree.item(selection[0], "values")
-        self.full_name.set(values[1])
-        self.passport_number.set(values[2])
-        self.phone.set(values[3])
-        self.email.set(values[4])
+        self.full_name.set(values[0])
+        self.passport_number.set(values[1])
+        self.phone.set(values[2])
+        self.email.set(values[3])
 
     def _clear(self) -> None:
         for variable in (self.full_name, self.passport_number, self.phone, self.email):
